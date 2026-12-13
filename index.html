@@ -48,6 +48,18 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);box-shadow
 dialog::backdrop{background:#0009}
 .dbtns{display:flex;gap:10px;margin-top:14px}.dbtns button{width:100%}
 td.del-c{white-space:nowrap}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.cd div{background:var(--accent);color:#fff;border-radius:12px;padding:8px 4px}
+.cd b{display:block;font-size:clamp(1.4rem,6vw,2.2rem);line-height:1.1;color:var(--gold2);font-variant-numeric:tabular-nums}
+.cd small{font-size:.72rem;color:#cbd3ea}
+.cdcard.fine h2{text-align:center;font-size:1.4rem}
+.cdcard.fine .cd{display:none}
+#stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}#stats .stat{padding:4px 12px;display:flex;gap:6px;align-items:baseline}#stats .stat b{display:inline;font-size:1.05rem}
+.chart{gap:3px}
+.bar{grid-template-columns:minmax(90px,140px) 1fr 24px;gap:8px;font-size:.82rem}
+.bar .track{height:14px;border-radius:6px}.bar .fill{border-radius:6px}
+.onn{font-size:.85rem;font-weight:600;color:#1e8449;background:#e6f6ec;border-radius:99px;padding:1px 10px;margin-left:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ecc71;margin-right:6px}
 .req{color:var(--danger);font-style:normal}
 .formerr{display:none;margin-top:10px;color:#8a1f13;font-weight:500}
 .formerr.show{display:block}
@@ -112,7 +124,7 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
  nav a .full{display:none}
  nav a .short{display:inline}
  main{padding-bottom:90px}
- .bar{grid-template-columns:96px 1fr 24px;font-size:.82rem}
+ .bar{grid-template-columns:118px 1fr 22px;font-size:.8rem}
  form,form.nofam,#sf,#sf:not(.nofam){grid-template-columns:1fr}
  thead{display:none}
  table,tbody,tr,td{display:block;width:100%}
@@ -154,10 +166,26 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
 
  <div class="view" id="v-home">
   <div class="toast" id="toast" role="status"></div>
+  <section class="card cdcard">
+    <h2 id="cdtitle">🎆 Mancano a Capodanno</h2>
+    <div class="cd" id="cd" aria-live="off">
+      <div><b id="cd-d">–</b><small>giorni</small></div>
+      <div><b id="cd-h">–</b><small>ore</small></div>
+      <div><b id="cd-m">–</b><small>minuti</small></div>
+      <div><b id="cd-s">–</b><small>secondi</small></div>
+    </div>
+  </section>
   <section class="card">
     <h2>📊 Portate per tipo</h2>
     <div class="statsrow" id="stats"></div>
     <div class="chart" id="chart"></div>
+  </section>
+  <section class="card">
+    <h2>🟢 Persone online <span class="onn" id="onlineN"></span></h2>
+    <table>
+      <thead><tr><th>Famiglia</th><th class="num">Dispositivi connessi</th></tr></thead>
+      <tbody id="orows"></tbody>
+    </table>
   </section>
  </div>
 
@@ -280,7 +308,7 @@ const $ = s => document.querySelector(s);
 const mem={};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return mem[k]??null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v}}};
 let piatti = [];           // [{id, cosa, tipo, famiglia, ts}]
-let store, storeSpese, spese = [];
+let store, storeSpese, storePres, spese = [], presenze = [];
 
 async function initStore(){
   if(FIREBASE_CONFIG){
@@ -294,6 +322,7 @@ async function initStore(){
         subscribe(cb){ fs.onSnapshot(fs.query(col,fs.orderBy("ts")), s=>cb(s.docs.map(d=>({id:d.id,...d.data()})))); },
         add:p=>fs.addDoc(col,p),
         update:(id,d)=>fs.updateDoc(fs.doc(db,name,id),d),
+        set:(id,d)=>fs.setDoc(fs.doc(db,name,id),d),
         remove:id=>fs.deleteDoc(fs.doc(db,name,id)),
       }; };
     }catch(e){ console.error(e); setStatus("⚠️ Firebase non raggiungibile – modalità locale",true); }
@@ -307,6 +336,7 @@ async function initStore(){
       subscribe(f){cb=f;cb(load());addEventListener("storage",()=>cb(load()))},
       async add(p){save([...load(),{...p,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)}])},
       async update(id,d){save(load().map(x=>x.id===id?{...x,...d}:x))},
+      async set(id,d){save([...load().filter(x=>x.id!==id),{...d,id}])},
       async remove(id){save(load().filter(x=>x.id!==id))},
     };
   };
@@ -490,7 +520,7 @@ $("#myfam").addEventListener("change",e=>{
   $("#fam").value = v; $("#sfam").value = v; $("#fam").classList.remove("bad"); $("#sfam").classList.remove("bad"); aggiornaFamiglia();
   const t=$("#cfgok"); t.textContent = `✅ Salvato: la tua famiglia è ${v}. Puoi modificarla in qualsiasi momento da questa pagina (menù Config).`;
   t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
-  $("#cfgfirst").style.display="none"; render(); renderSpese();
+  $("#cfgfirst").style.display="none"; render(); renderSpese(); ping(); renderPresenze();
   if(primoAvvio){ primoAvvio=false; setTimeout(()=>{
     if(location.hash==="#configurazione"){ location.hash="home"; flash("toast",`✅ Famiglia ${v} configurata! Se ti serve cambiarla, vai nella sezione ⚙️ Config del menù.`); }
   },2500); }
@@ -498,6 +528,33 @@ $("#myfam").addEventListener("change",e=>{
 const famConfigurata = () => FAMIGLIE.some(f=>f.nome===ls.get("capodanno2027_fam"));
 let primoAvvio = !famConfigurata();
 if(primoAvvio){ $("#cfgfirst").style.display="block"; if(!location.hash || location.hash==="#home") location.hash="configurazione"; }
+/* ---- Persone online (presenza) ---- */
+const SOGLIA_ONLINE = 90000; // ms senza segnale => offline
+let CID = ls.get("capodanno2027_cid");
+if(!CID){ CID = Date.now().toString(36)+Math.random().toString(36).slice(2,10); ls.set("capodanno2027_cid",CID); }
+async function ping(){
+  const f=miaFam(); if(!f||document.hidden||!storePres) return;
+  try{ await storePres.set(CID,{famiglia:f,ts:Date.now()}); }catch(e){ console.warn("presenza non salvata",e.code||e); }
+}
+function renderPresenze(){
+  const now=Date.now(), f=miaFam();
+  let att = presenze.filter(x=>x.id!==CID && now-(+x.ts||0)<SOGLIA_ONLINE && FAMIGLIE.some(g=>g.nome===x.famiglia));
+  if(f) att.push({id:CID,famiglia:f,ts:now}); // io sono online
+  const per={}; att.forEach(x=>per[x.famiglia]=(per[x.famiglia]||0)+1);
+  const elenco=FAMIGLIE.map(g=>g.nome).filter(n=>per[n]);
+  $("#onlineN").textContent = att.length ? att.length : "";
+  $("#orows").innerHTML = elenco.length ? elenco.map(n=>`<tr><td><span class="dot"></span>${n}${n===f?' <small style="color:var(--muted)">(tu)</small>':''}</td><td class="num">${per[n]}</td></tr>`).join("")
+    : '<tr><td colspan="2" style="color:var(--muted)">Nessuno online</td></tr>';
+}
+const CAPODANNO = new Date(2027,0,1,0,0,0);
+function tickCountdown(){
+  const ms = CAPODANNO - new Date(), card = document.querySelector(".cdcard");
+  if(ms<=0){ card.classList.add("fine"); $("#cdtitle").textContent="🎆 Buon 2027! 🥂"; return; }
+  const t=Math.floor(ms/1000), p=n=>String(n).padStart(2,"0");
+  $("#cd-d").textContent=Math.floor(t/86400); $("#cd-h").textContent=p(Math.floor(t%86400/3600));
+  $("#cd-m").textContent=p(Math.floor(t%3600/60)); $("#cd-s").textContent=p(t%60);
+}
+tickCountdown(); setInterval(tickCountdown,1000);
 addEventListener("hashchange",route); route();
 ["what","type","fam"].forEach(id=>$("#"+id).addEventListener("input",()=>{$("#"+id).classList.remove("bad");$("#formerr").classList.remove("show")}));
 ["swhat","sfam"].forEach(id=>$("#"+id).addEventListener("input",()=>{$("#"+id).classList.remove("bad");$("#sformerr").classList.remove("show")}));
@@ -506,6 +563,11 @@ const apri = await initStore();
 store = apri("piatti"); storeSpese = apri("spese");
 store.subscribe(a=>{piatti=a;render()});
 storeSpese.subscribe(a=>{spese=a;renderSpese()});
+storePres = apri("presenze");
+storePres.subscribe(a=>{presenze=a;renderPresenze()});
+ping(); renderPresenze();
+setInterval(ping,30000); setInterval(renderPresenze,15000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) ping(); });
 </script>
 </body>
 </html>
