@@ -210,7 +210,6 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
       <div id="sfamwrap"><label for="sfam">Aggiunto da <i class="req">*</i></label><select id="sfam"></select></div>
       <button class="primary" type="submit">Aggiungi</button>
     </form>
-    <div class="famnote" id="sfamnote"></div>
     <div class="formerr" id="sformerr" role="alert"></div>
     <a class="link" href="#spese">Vedi la spesa comune →</a>
   </section>
@@ -502,8 +501,6 @@ function aggiornaFamiglia(){
   $("#f").classList.toggle("nofam",ok);
   $("#sfamwrap").style.display = ok?"none":"";
   $("#sf").classList.toggle("nofam",ok);
-  const m=$("#sfamnote"); m.classList.toggle("show",ok);
-  m.innerHTML = ok ? `Stai aggiungendo come famiglia <b>${esc(v)}</b>. Puoi cambiarla in <a href="#configurazione">Configurazione</a>.` : "";
 }
 function route(){
   const v = ["inserisci","piatti","spesa-nuova","spese","configurazione"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
