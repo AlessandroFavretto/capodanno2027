@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>Cena di Capodanno 2027 – Chi porta cosa</title>
+<meta name="claude:search" content="Pagina per organizzare una cena di Capodanno tra amici: ogni famiglia aggiunge i piatti e le bevande che porta, scegliendo tipo e famiglia da menu a tendina. Mostra contatori per tipo di piatto, un elenco filtrabile con commenti divertenti e il riepilogo dei partecipanti. Aspetto scuro e dorato, adatto al telefono. Simile a una lista 'chi porta cosa'.">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0f1b34;--card:#fff;--ink:#1d2433;--muted:#6b7385;--gold:#e0a82e;--gold2:#f7d774;--line:#e6e8ef;--accent:#14213d;--danger:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 50% -10%,#24376b 0,var(--bg) 60%) fixed;min-height:100vh}
+header{text-align:center;color:#fff;padding:32px 16px 20px}
+header h1{margin:0;font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.5px}
+header h1 span{color:var(--gold2)}
+header p{margin:8px auto 0;max-width:620px;color:#cbd3ea}
+.status{display:inline-block;margin-top:10px;font-size:.78rem;padding:3px 10px;border-radius:99px;background:#ffffff22;color:#fff}
+.status.warn{background:#e0a82e33;color:var(--gold2)}
+main{max-width:1000px;margin:0 auto;padding:0 14px 40px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 8px 24px #0004}
+.card h2{margin:0 0 12px;font-size:1.1rem}
+form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+label{font-size:.78rem;color:var(--muted);display:block;margin-bottom:4px}
+input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);width:100%;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
+button.primary{background:var(--accent);color:#fff;border:0;font-weight:600;cursor:pointer;white-space:nowrap}
+button.primary:hover{background:#1f3160}
+.toast{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff7dc;border:1px solid var(--gold2);font-weight:500}
+.toast.show{display:block;animation:pop .4s}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--accent)}
+.stat small{color:var(--muted)}
+.stat.zero b{color:#c5c9d6}
+.stat.total{background:var(--accent);color:#fff;border:0}.stat.total b,.stat.total small{color:#fff}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{width:auto;padding:5px 12px;border-radius:99px;font-size:.85rem;cursor:pointer;background:#fff}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.75rem;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.what{font-weight:600}
+td.msg{color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:#eef1fb;font-size:.8rem;white-space:nowrap}
+.del{background:none;border:0;width:auto;cursor:pointer;color:var(--danger);padding:4px 8px;font-size:1.1rem}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;font-size:.9rem}
+.fam div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.fam b{display:block}
+@media(max-width:720px){
+ form{grid-template-columns:1fr}
+ thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;position:relative}
+ td{border:0;padding:3px 0}
+ td.del-c{position:absolute;top:6px;right:4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎆 Cena di Capodanno <span>2027</span> 🥂</h1>
+  <p>Ogni famiglia aggiunge una riga per ogni piatto o bevanda che porta. Scrivi cosa porti, scegli il tipo e la tua famiglia.</p>
+  <div class="status" id="status">…</div>
+</header>
+<main>
+  <section class="card">
+    <h2>➕ Aggiungi un piatto</h2>
+    <form id="f" autocomplete="off">
+      <div><label for="what">Cosa porti</label><input id="what" required maxlength="80" placeholder="es. Lasagne al forno"></div>
+      <div><label for="type">Tipo di piatto</label><select id="type" required></select></div>
+      <div><label for="fam">Famiglia</label><select id="fam" required></select></div>
+      <button class="primary" type="submit">Aggiungi</button>
+    </form>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <section class="card">
+    <h2>📊 Riepilogo</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <h2>🍽️ Il menu</h2>
+    <div class="filters" id="filters"></div>
+    <table>
+      <thead><tr><th>Cosa porta</th><th>Tipo</th><th>Famiglia</th><th>Commento</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">Ancora nessun piatto. Sii il primo! 👆</div>
+  </section>
+
+  <section class="card">
+    <h2>👨‍👩‍👧 Quanti siamo</h2>
+    <div class="fam" id="famlist"></div>
+  </section>
+</main>
+
+<script type="module">
+/* ============ CONFIGURAZIONE ============ */
+// Per condividere i dati tra gli amici incolla qui la config del tuo progetto Firebase
+// (vedi README.md). Lasciando null l'app funziona solo in locale (demo, salvataggio nel browser).
+const FIREBASE_CONFIG = null;
+/* esempio:
+const FIREBASE_CONFIG = {
+  apiKey: "...", authDomain: "...", projectId: "...", appId: "..."
+};
+*/
+
+const FAMIGLIE = [
+  {nome:"Bettello", adulti:2, ragazzi:3},
+  {nome:"Favretto", adulti:2, ragazzi:2},
+  {nome:"Giazzon",  adulti:2, ragazzi:1},
+  {nome:"Merolla",  adulti:2, ragazzi:1},
+  {nome:"Mondini",  adulti:2, ragazzi:1},
+  {nome:"Nespola",  adulti:2, ragazzi:1},
+  {nome:"Pieratti", adulti:2, ragazzi:1},
+];
+const TIPI = ["Antipasto","Primo","Secondo","Contorno","Dolce","Frutta","Bevande","Bevande Alcoliche","Altro"];
+const MESSAGGI = [
+ "Chapeau, {nome}! Qui si mangia da re 👑","Gnam gnam! {nome} ci vizia 😋","Occhio che {nome} ci fa venire l'acquolina! 🤤",
+ "{nome} ha appena alzato l'asticella... e anche la bilancia! ⚖️","Il 2027 inizia benissimo grazie a {nome} 🥂",
+ "Questo non arriverà intero a mezzanotte 😂","Stella Michelin in arrivo per {nome} ⭐⭐⭐","Pancia mia, fatti capanna! 🛖",
+ "{nome} salva la cena! Mantello da supereroe in arrivo 🦸","Che profumino... lo sento già da qui! 👃",
+ "Per questo piatto {nome} merita un applauso a scena aperta 👏","Dieta? Rimandata al 2 gennaio! 🙈",
+ "{nome} non porta un piatto: porta un'esperienza! ✨","Cuochi di tutta Italia, tremate: arriva {nome}! 👨‍🍳",
+ "Prenotato il bis, {nome}! 🍽️","Ordine dal capo: {nome} vince il premio simpatia 🏆",
+ "Se non finisce subito, è perché non l'ha assaggiato nessuno 😏","Attenzione: piatto di {nome} ad altissimo rischio di richiesta del bis 🚨",
+ "Brindiamo a {nome}! Cin cin! 🍾","Il segreto? Tanto amore e un pizzico di sale. Parola di {nome} 🧂",
+ "Chi ben comincia... {nome} ha già vinto la serata! 🎯","Auguri di buon anno, a stomaco pieno! 🎆",
+ "{nome} fa le cose in grande, e noi ringraziamo! 🙌","Mi raccomando, {nome}: porta anche la ricetta... o almeno il bis! 📜",
+ "Questa sì che è una cena da ricordare! 📸","Il menu si arricchisce, la fame trema! 😱","Ottima mossa, {nome}! Il buffet ringrazia 🎉",
+ "Fermi tutti: {nome} ha portato il piatto del cuore ❤️","Cena di Capodanno: {nome} 1, digiuno 0! ⚽",
+ "Qualcuno avvisi il forno: {nome} è in azione! 🔥","Anche Babbo Natale chiede il bis a {nome} 🎅","Fuochi d'artificio in bocca, grazie a {nome}! 🎇"
+];
+
+/* ============ STORAGE (Firebase o locale) ============ */
+const $ = s => document.querySelector(s);
+const mem={};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch{return mem[k]??null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v}}};
+let piatti = [];           // [{id, cosa, tipo, famiglia, ts}]
+let store;
+
+async function initStore(){
+  if(FIREBASE_CONFIG){
+    try{
+      const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+      const {initializeApp} = await import(base+"firebase-app.js");
+      const fs = await import(base+"firebase-firestore.js");
+      const db = fs.getFirestore(initializeApp(FIREBASE_CONFIG));
+      const col = fs.collection(db,"piatti");
+      setStatus("🟢 Online – condiviso in tempo reale");
+      return {
+        subscribe(cb){ fs.onSnapshot(fs.query(col,fs.orderBy("ts")), s=>cb(s.docs.map(d=>({id:d.id,...d.data()})))); },
+        add:p=>fs.addDoc(col,p),
+        remove:id=>fs.deleteDoc(fs.doc(db,"piatti",id)),
+      };
+    }catch(e){ console.error(e); setStatus("⚠️ Firebase non raggiungibile – modalità locale",true); }
+  } else setStatus("⚠️ Modalità demo: i dati restano solo su questo dispositivo",true);
+  // locale
+  const K="capodanno2027"; let cb=()=>{};
+  const load=()=>JSON.parse(ls.get(K)||"[]");
+  const save=a=>{ls.set(K,JSON.stringify(a));cb(a)};
+  return {
+    subscribe(f){cb=f;cb(load());addEventListener("storage",()=>cb(load()))},
+    async add(p){save([...load(),{...p,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)}])},
+    async remove(id){save(load().filter(x=>x.id!==id))},
+  };
+}
+function setStatus(t,warn){const e=$("#status");e.textContent=t;e.classList.toggle("warn",!!warn)}
+
+/* ============ UI ============ */
+let filtro = "Tutti";
+const esc = s => s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+const messaggio = p => MESSAGGI[hash(p.id+p.cosa)%MESSAGGI.length].replaceAll("{nome}",p.famiglia||"qualcuno");
+
+function fill(){
+  $("#type").innerHTML = '<option value="" disabled selected>Scegli…</option>'+TIPI.map(t=>`<option>${t}</option>`).join("");
+  $("#fam").innerHTML = '<option value="" disabled selected>Scegli…</option>'+FAMIGLIE.map(f=>`<option>${f.nome}</option>`).join("");
+  const last = ls.get("capodanno2027_fam"); if(last) $("#fam").value = last;
+  const ad=FAMIGLIE.reduce((s,f)=>s+f.adulti,0), ra=FAMIGLIE.reduce((s,f)=>s+f.ragazzi,0);
+  $("#famlist").innerHTML = FAMIGLIE.map(f=>`<div><b>${f.nome}</b>${f.adulti} adulti · ${f.ragazzi} baby/teen</div>`).join("")
+    + `<div style="background:#eef1fb"><b>Totale: ${ad+ra} persone</b>${ad} adulti · ${ra} baby/teen</div>`;
+}
+
+function render(){
+  // statistiche
+  const conta = t => piatti.filter(p=>p.tipo===t).length;
+  $("#stats").innerHTML = TIPI.map(t=>`<div class="stat ${conta(t)?'':'zero'}"><b>${conta(t)}</b><small>${t}</small></div>`).join("")
+    + `<div class="stat total"><b>${piatti.length}</b><small>Totale piatti</small></div>`;
+  // filtri
+  $("#filters").innerHTML = ["Tutti",...TIPI].map(t=>`<button type="button" class="chip ${t===filtro?'on':''}" data-t="${t}">${t}</button>`).join("");
+  // righe
+  const vis = piatti.filter(p=>filtro==="Tutti"||p.tipo===filtro);
+  $("#empty").style.display = vis.length?"none":"block";
+  $("#rows").innerHTML = vis.map(p=>`<tr>
+    <td class="what">${esc(p.cosa)}</td><td><span class="tag">${esc(p.tipo)}</span></td><td>${esc(p.famiglia)}</td>
+    <td class="msg">${esc(messaggio(p))}</td>
+    <td class="del-c"><button class="del" title="Elimina" data-id="${esc(p.id)}">🗑️</button></td></tr>`).join("");
+}
+
+$("#filters").addEventListener("click",e=>{const t=e.target.dataset.t; if(t){filtro=t;render()}});
+$("#rows").addEventListener("click",async e=>{
+  const id=e.target.dataset.id; if(!id) return;
+  const p=piatti.find(x=>x.id===id);
+  if(confirm(`Eliminare "${p.cosa}" (${p.famiglia})?`)) await store.remove(id);
+});
+$("#f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const p={cosa:$("#what").value.trim(),tipo:$("#type").value,famiglia:$("#fam").value,ts:Date.now()};
+  if(!p.cosa) return;
+  ls.set("capodanno2027_fam",p.famiglia);
+  await store.add(p);
+  const t=$("#toast"); t.classList.remove("show"); void t.offsetWidth;
+  t.textContent=messaggio({id:String(p.ts),...p}); t.classList.add("show");
+  $("#what").value=""; $("#type").value=""; $("#what").focus();
+});
+
+fill();
+store = await initStore();
+store.subscribe(a=>{piatti=a;render()});
+</script>
+</body>
+</html>
