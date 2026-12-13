@@ -31,12 +31,23 @@ form.nofam{grid-template-columns:2fr 1fr auto}
 #sf:not(.nofam){grid-template-columns:2fr 1fr 1fr auto}
 #sf>div:first-child{grid-column:auto!important}
 .done td.what{text-decoration:line-through;color:var(--muted)}
-input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--gold)}
+input[type=checkbox]{width:20px;height:20px;padding:0;accent-color:var(--gold)}
 .famnote{display:none;margin-top:10px;color:var(--muted);font-size:.9rem}
 .famnote.show{display:block}
 .saldo.pos{color:#1e8449;font-weight:700}.saldo.neg{color:var(--danger);font-weight:700}
 td.num,th.num{text-align:right;white-space:nowrap}
 .amount{font-weight:700;white-space:nowrap}
+.toolbar{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.toolbar .filters,.toolbar .statsrow{flex:1 1 300px;margin-bottom:12px}
+.btn2{width:auto;cursor:pointer;font-weight:600;background:#fff;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+.btn2:hover{background:var(--accent);color:#fff}
+@media(max-width:720px){.btn2{width:100%}}
+#sstats{display:flex;gap:8px}#sstats .stat{padding:4px 12px;display:flex;gap:6px;align-items:baseline;text-align:left}#sstats .stat b{display:inline;font-size:1.05rem}
+.card h2{margin-bottom:8px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);box-shadow:0 20px 50px #0007}
+dialog::backdrop{background:#0009}
+.dbtns{display:flex;gap:10px;margin-top:14px}.dbtns button{width:100%}
+td.del-c{white-space:nowrap}
 .req{color:var(--danger);font-style:normal}
 .formerr{display:none;margin-top:10px;color:#8a1f13;font-weight:500}
 .formerr.show{display:block}
@@ -56,11 +67,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:.75rem;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line)}
-td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:.92rem}
 td.what{font-weight:600}
-td.msg{color:var(--muted);font-size:.88rem}
-.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:#eef1fb;font-size:.8rem;white-space:nowrap}
-.del{background:none;border:0;width:auto;cursor:pointer;color:var(--danger);padding:4px 8px;font-size:1.1rem}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#eef1fb;font-size:.8rem;white-space:nowrap}
+.del{background:none;border:0;width:auto;cursor:pointer;color:var(--danger);padding:2px 6px;font-size:1rem;line-height:1}
 .empty{text-align:center;color:var(--muted);padding:24px}
 .fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;font-size:.9rem}
 .fam div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -84,6 +94,18 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
 @media(max-width:720px){
  header{padding:20px 12px 8px}
  nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff22}
+ .card{padding:12px}
+ #rows tr,#srows tr{display:grid;gap:0 8px;padding:5px 8px;margin-bottom:4px;border-radius:10px;align-items:center}
+ #rows td,#srows td{width:auto;padding:0;font-size:.9rem}
+ #rows tr{grid-template-columns:auto 1fr auto}
+ #rows td.what{grid-column:1/3;grid-row:1}
+ #rows td:nth-child(2){grid-column:1;grid-row:2}
+ #rows td:nth-child(3){grid-column:2;grid-row:2;color:var(--muted);font-size:.82rem}
+ #rows td.del-c,#srows td.del-c{position:static;grid-column:3;grid-row:1/3}
+ #srows tr{grid-template-columns:auto 1fr auto}
+ #srows td:nth-child(1){grid-column:1;grid-row:1/3}
+ #srows td.what{grid-column:2;grid-row:1}
+ #srows td:nth-child(3){grid-column:2;grid-row:2;color:var(--muted);font-size:.82rem}
  nav{flex-wrap:nowrap;gap:4px}
  nav a{flex:1;padding:8px 2px;font-size:.72rem;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
  nav a i{margin:0;font-size:1.25rem}
@@ -110,8 +132,8 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
   <a href="#home" data-v="home"><i>🏠</i><span class="full">Home</span><span class="short">Home</span></a>
   <a href="#inserisci" data-v="inserisci"><i>➕</i><span class="full">Inserisci Piatto</span><span class="short">Piatto</span></a>
   <a href="#piatti" data-v="piatti"><i>🍽️</i><span class="full">Visualizza Piatti</span><span class="short">Piatti</span></a>
-  <a href="#spesa-nuova" data-v="spesa-nuova"><i>🛒</i><span class="full">Inserisci Spesa Comune</span><span class="short">Spesa</span></a>
-  <a href="#spese" data-v="spese"><i>💶</i><span class="full">Visualizza Spesa Comune</span><span class="short">Spese</span></a>
+  <a href="#spesa-nuova" data-v="spesa-nuova"><i>➕</i><span class="full">Inserisci Spesa Comune</span><span class="short">Spesa</span></a>
+  <a href="#spese" data-v="spese"><i>🛒</i><span class="full">Visualizza Spesa Comune</span><span class="short">Spesa</span></a>
   <a href="#configurazione" data-v="configurazione"><i>⚙️</i><span class="full">Configurazione</span><span class="short">Config</span></a>
 </nav>
 <main>
@@ -136,16 +158,16 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
     <h2>📊 Portate per tipo</h2>
     <div class="statsrow" id="stats"></div>
     <div class="chart" id="chart"></div>
-    <a class="link" href="#inserisci">➕ Aggiungi il tuo piatto</a>
   </section>
  </div>
 
  <div class="view" id="v-piatti">
+  <div class="toast" id="toast3" role="status"></div>
   <section class="card">
     <h2>🍽️ Il menu</h2>
-    <div class="filters" id="filters"></div>
+    <div class="toolbar"><div class="filters" id="filters"></div><button type="button" class="btn2" id="savePiatti">💾 Salva lista</button></div>
     <table>
-      <thead><tr><th>Cosa porta</th><th>Tipo</th><th>Famiglia</th><th>Commento</th><th></th></tr></thead>
+      <thead><tr><th>Cosa porta</th><th>Tipo</th><th>Famiglia</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="empty" id="empty" style="display:none">Ancora nessun piatto. Sii il primo! 👆</div>
@@ -171,7 +193,7 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
   <div class="toast" id="toast2" role="status"></div>
   <section class="card">
     <h2>🧾 Spesa comune</h2>
-    <div class="statsrow" id="sstats"></div>
+    <div class="toolbar"><div class="statsrow" id="sstats"></div><button type="button" class="btn2" id="saveSpesa">💾 Salva lista</button></div>
     <table>
       <thead><tr><th style="width:44px">Preso</th><th>Cosa acquistare</th><th>Aggiunto da</th><th></th></tr></thead>
       <tbody id="srows"></tbody>
@@ -196,6 +218,17 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
  </div>
 
 </main>
+
+<dialog id="dlg">
+  <form id="dform" autocomplete="off" novalidate>
+    <h3 id="dtitle" style="margin:0 0 12px"></h3>
+    <label for="dwhat">Descrizione <i class="req">*</i></label>
+    <input id="dwhat" maxlength="80">
+    <div id="dtypewrap" style="margin-top:10px"><label for="dtype">Tipo di piatto <i class="req">*</i></label><select id="dtype"></select></div>
+    <div class="formerr" id="derr" role="alert"></div>
+    <div class="dbtns"><button type="button" class="btn2" id="dcancel">Annulla</button><button class="primary" type="submit">Salva</button></div>
+  </form>
+</dialog>
 
 <script type="module">
 /* ============ CONFIGURAZIONE ============ */
@@ -283,13 +316,16 @@ function setStatus(t,warn){const e=$("#status");e.textContent=t;e.classList.togg
 /* ============ UI ============ */
 let filtro = "Tutti";
 const esc = s => s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ADMIN = "Favretto"; // la famiglia admin può modificare e cancellare qualsiasi voce
+const puoGestire = x => { const f=miaFam(); return !!f && (f===ADMIN || f===x.famiglia); };
+const miaFam = () => { const v=ls.get("capodanno2027_fam"); return FAMIGLIE.some(f=>f.nome===v)?v:""; };
 const hash = s => [...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
 const messaggio = p => MESSAGGI[hash(p.id+p.cosa)%MESSAGGI.length].replaceAll("{nome}",p.famiglia||"qualcuno");
 
 function fill(){
   $("#type").innerHTML = '<option value="" disabled selected>Scegli…</option>'+TIPI.map(t=>`<option>${t}</option>`).join("");
   $("#fam").innerHTML = '<option value="" disabled selected>Scegli…</option>'+FAMIGLIE.map(f=>`<option>${f.nome}</option>`).join("");
-  $("#sfam").innerHTML = $("#fam").innerHTML;
+  $("#sfam").innerHTML = $("#fam").innerHTML; $("#dtype").innerHTML = $("#type").innerHTML;
   $("#myfam").innerHTML = '<option value="" disabled selected>Scegli la tua famiglia…</option>'+FAMIGLIE.map(f=>`<option>${f.nome}</option>`).join("");
   const last = ls.get("capodanno2027_fam");
   if(last && FAMIGLIE.some(f=>f.nome===last)){ $("#fam").value = last; $("#sfam").value = last; $("#myfam").value = last; }
@@ -312,8 +348,7 @@ function render(){
   $("#empty").style.display = vis.length?"none":"block";
   $("#rows").innerHTML = vis.map(p=>`<tr>
     <td class="what">${esc(p.cosa)}</td><td><span class="tag">${esc(p.tipo)}</span></td><td>${esc(p.famiglia)}</td>
-    <td class="msg">${esc(messaggio(p))}</td>
-    <td class="del-c"><button class="del" title="Elimina" data-id="${esc(p.id)}">🗑️</button></td></tr>`).join("");
+    <td class="del-c">${puoGestire(p)?`<button class="del" title="Modifica" data-edit="${esc(p.id)}">✏️</button><button class="del" title="Elimina" data-id="${esc(p.id)}">🗑️</button>`:""}</td></tr>`).join("");
 }
 
 function renderSpese(){
@@ -325,16 +360,45 @@ function renderSpese(){
   $("#srows").innerHTML = ord.map(x=>`<tr class="${x.preso?'done':''}">
     <td><input type="checkbox" data-sid="${esc(x.id)}" ${x.preso?'checked':''} aria-label="Preso"></td>
     <td class="what">${esc(x.cosa)}</td><td>${esc(x.famiglia)}</td>
-    <td class="del-c"><button class="del" title="Elimina" data-sdel="${esc(x.id)}">🗑️</button></td></tr>`).join("");
+    <td class="del-c">${puoGestire(x)?`<button class="del" title="Modifica" data-sedit="${esc(x.id)}">✏️</button><button class="del" title="Elimina" data-sdel="${esc(x.id)}">🗑️</button>`:""}</td></tr>`).join("");
 }
 $("#srows").addEventListener("change",async e=>{
   const id=e.target.dataset.sid; if(!id) return;
   try{ await storeSpese.update(id,{preso:e.target.checked}); }catch(err){ console.error(err); e.target.checked=!e.target.checked; flash("toast2","❌ Non sono riuscito ad aggiornare la voce.",true); }
 });
 $("#srows").addEventListener("click",async e=>{
+  if(e.target.dataset.sedit){ apriModifica("spese",e.target.dataset.sedit); return; }
   const id=e.target.dataset.sdel; if(!id) return;
   const x=spese.find(y=>y.id===id);
+  if(!x||!puoGestire(x)) return;
   if(confirm(`Eliminare "${x.cosa}" dalla spesa comune?`)) await storeSpese.remove(id);
+});
+let editing=null;
+function apriModifica(kind,id){
+  const x=(kind==="piatti"?piatti:spese).find(y=>y.id===id);
+  if(!x||!puoGestire(x)) return;
+  editing={kind,id};
+  $("#dtitle").textContent = kind==="piatti" ? "✏️ Modifica piatto" : "✏️ Modifica voce della spesa";
+  $("#dwhat").value=x.cosa; $("#dwhat").classList.remove("bad"); $("#dtype").classList.remove("bad");
+  $("#dtypewrap").style.display = kind==="piatti" ? "" : "none";
+  if(kind==="piatti") $("#dtype").value=x.tipo;
+  $("#derr").classList.remove("show");
+  $("#dlg").showModal(); $("#dwhat").focus();
+}
+$("#dcancel").addEventListener("click",()=>$("#dlg").close());
+$("#dform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!editing) return;
+  const {kind,id}=editing, cosa=$("#dwhat").value.trim(), tipo=$("#dtype").value;
+  const manca=[]; if(!cosa) manca.push("Descrizione"); if(kind==="piatti"&&!tipo) manca.push("Tipo di piatto");
+  $("#dwhat").classList.toggle("bad",!cosa); $("#dtype").classList.toggle("bad",kind==="piatti"&&!tipo);
+  if(manca.length){ $("#derr").textContent="Compila tutti i campi obbligatori: "+manca.join(", ")+"."; $("#derr").classList.add("show"); return; }
+  const btn=e.submitter; if(btn) btn.disabled=true;
+  try{
+    await (kind==="piatti"?store:storeSpese).update(id, kind==="piatti"?{cosa,tipo}:{cosa});
+    $("#dlg").close(); flash(kind==="piatti"?"toast3":"toast2","✅ Modifica salvata.");
+  }catch(err){ console.error(err); $("#derr").textContent="❌ Non sono riuscito a salvare la modifica. Riprova."; $("#derr").classList.add("show"); }
+  if(btn) btn.disabled=false;
 });
 function flash(id,msg,err){
   const t=$("#"+id); t.textContent=msg; t.classList.remove("show","err"); t.classList.toggle("err",!!err);
@@ -353,14 +417,33 @@ $("#sf").addEventListener("submit",async e=>{
   let ok=true;
   try{ await storeSpese.add(p); }catch(err){ console.error(err); ok=false; }
   if(btn) btn.disabled=false;
-  flash("toast2", ok ? `✅ Aggiunto alla spesa comune: "${p.cosa}" (${p.famiglia}).` : "❌ Non sono riuscito a salvare. Controlla la connessione e riprova.", !ok);
+  flash("toast2", ok ? `✅ Aggiunto alla spesa comune: "${p.cosa}" (${p.famiglia}). ${messaggio({id:String(p.ts),...p})}` : "❌ Non sono riuscito a salvare. Controlla la connessione e riprova.", !ok);
   if(ok) $("#swhat").value="";
   location.hash="spese";
 });
+function salvaCSV(nome, intestazioni, righe){
+  const q = v => '"'+String(v??"").replace(/"/g,'""')+'"';
+  const csv = "\ufeff"+[intestazioni,...righe].map(r=>r.map(q).join(";")).join("\r\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download=nome+"-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("#savePiatti").addEventListener("click",()=>{
+  if(!piatti.length){ flash("toast3","Non ci sono ancora piatti da salvare.",true); return; }
+  salvaCSV("piatti-capodanno2027",["Cosa porta","Tipo di piatto","Famiglia"],[...piatti].sort((a,b)=>TIPI.indexOf(a.tipo)-TIPI.indexOf(b.tipo)).map(p=>[p.cosa,p.tipo,p.famiglia]));
+});
+$("#saveSpesa").addEventListener("click",()=>{
+  if(!spese.length){ flash("toast2","La lista è vuota: niente da salvare.",true); return; }
+  salvaCSV("spesa-comune-capodanno2027",["Cosa acquistare","Aggiunto da","Preso"],[...spese].sort((a,b)=>(!!a.preso-!!b.preso)||(a.ts-b.ts)).map(x=>[x.cosa,x.famiglia,x.preso?"Sì":"No"]));
+});
 $("#filters").addEventListener("click",e=>{const t=e.target.dataset.t; if(t){filtro=t;render()}});
 $("#rows").addEventListener("click",async e=>{
+  if(e.target.dataset.edit){ apriModifica("piatti",e.target.dataset.edit); return; }
   const id=e.target.dataset.id; if(!id) return;
   const p=piatti.find(x=>x.id===id);
+  if(!p||!puoGestire(p)) return;
   if(confirm(`Eliminare "${p.cosa}" (${p.famiglia})?`)) await store.remove(id);
 });
 $("#f").addEventListener("submit",async e=>{
@@ -397,6 +480,7 @@ function aggiornaFamiglia(){
 }
 function route(){
   const v = ["inserisci","piatti","spesa-nuova","spese","configurazione"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  if(!famConfigurata() && v!=="configurazione"){ location.hash="configurazione"; return; }
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on", e.id==="v-"+v));
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   scrollTo(0,0);
@@ -404,10 +488,12 @@ function route(){
 $("#myfam").addEventListener("change",e=>{
   const v=e.target.value; ls.set("capodanno2027_fam",v);
   $("#fam").value = v; $("#sfam").value = v; $("#fam").classList.remove("bad"); $("#sfam").classList.remove("bad"); aggiornaFamiglia();
-  const t=$("#cfgok"); t.textContent = `✅ Salvato: la tua famiglia è ${v}.`;
+  const t=$("#cfgok"); t.textContent = `✅ Salvato: la tua famiglia è ${v}. Puoi modificarla in qualsiasi momento da questa pagina (menù Config).`;
   t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
-  $("#cfgfirst").style.display="none";
-  if(primoAvvio){ primoAvvio=false; setTimeout(()=>{ if(location.hash==="#configurazione") location.hash="home"; },1200); }
+  $("#cfgfirst").style.display="none"; render(); renderSpese();
+  if(primoAvvio){ primoAvvio=false; setTimeout(()=>{
+    if(location.hash==="#configurazione"){ location.hash="home"; flash("toast",`✅ Famiglia ${v} configurata! Se ti serve cambiarla, vai nella sezione ⚙️ Config del menù.`); }
+  },2500); }
 });
 const famConfigurata = () => FAMIGLIE.some(f=>f.nome===ls.get("capodanno2027_fam"));
 let primoAvvio = !famConfigurata();
