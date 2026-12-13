@@ -158,7 +158,6 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
       <div id="famwrap"><label for="fam">Famiglia <i class="req">*</i></label><select id="fam" required></select></div>
       <button class="primary" type="submit">Aggiungi</button>
     </form>
-    <div class="famnote" id="famnote"></div>
     <div class="formerr" id="formerr" role="alert"></div>
     <a class="link" href="#piatti">Vedi tutti i piatti →</a>
   </section>
@@ -501,8 +500,6 @@ function aggiornaFamiglia(){
   const v=$("#fam").value, ok=!!v;
   $("#famwrap").style.display = ok?"none":"";
   $("#f").classList.toggle("nofam",ok);
-  const n=$("#famnote"); n.classList.toggle("show",ok);
-  n.innerHTML = ok ? `Stai inserendo come famiglia <b>${esc(v)}</b>. Puoi cambiarla in <a href="#configurazione">Configurazione</a>.` : "";
   $("#sfamwrap").style.display = ok?"none":"";
   $("#sf").classList.toggle("nofam",ok);
   const m=$("#sfamnote"); m.classList.toggle("show",ok);
