@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
 <title>Cena di Capodanno 2027 – Chi porta cosa</title>
 <meta name="claude:search" content="Pagina per organizzare una cena di Capodanno tra amici: ogni famiglia aggiunge i piatti e le bevande che porta, scegliendo tipo e famiglia da menu a tendina. Mostra contatori per tipo di piatto, un elenco filtrabile con commenti divertenti e il riepilogo dei partecipanti. Aspetto scuro e dorato, adatto al telefono. Simile a una lista 'chi porta cosa'.">
@@ -26,8 +26,24 @@ input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px
 input:focus,select:focus{outline:2px solid var(--gold);border-color:transparent}
 button.primary{background:var(--accent);color:#fff;border:0;font-weight:600;cursor:pointer;white-space:nowrap}
 button.primary:hover{background:#1f3160}
+form.nofam{grid-template-columns:2fr 1fr auto}
+#sf{grid-template-columns:2fr 1fr auto}
+#sf:not(.nofam){grid-template-columns:2fr 1fr 1fr auto}
+#sf>div:first-child{grid-column:auto!important}
+.done td.what{text-decoration:line-through;color:var(--muted)}
+input[type=checkbox]{width:22px;height:22px;padding:0;accent-color:var(--gold)}
+.famnote{display:none;margin-top:10px;color:var(--muted);font-size:.9rem}
+.famnote.show{display:block}
+.saldo.pos{color:#1e8449;font-weight:700}.saldo.neg{color:var(--danger);font-weight:700}
+td.num,th.num{text-align:right;white-space:nowrap}
+.amount{font-weight:700;white-space:nowrap}
+.req{color:var(--danger);font-style:normal}
+.formerr{display:none;margin-top:10px;color:#8a1f13;font-weight:500}
+.formerr.show{display:block}
+.bad{border-color:var(--danger)!important}
 .toast{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:#fff7dc;border:1px solid var(--gold2);font-weight:500}
 .toast.show{display:block;animation:pop .4s}
+.toast.err{background:#fdecea;border-color:#e6a199;color:#8a1f13}
 @keyframes pop{from{transform:scale(.95);opacity:0}to{transform:none;opacity:1}}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .stat{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
@@ -49,8 +65,33 @@ td.msg{color:var(--muted);font-size:.88rem}
 .fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;font-size:.9rem}
 .fam div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .fam b{display:block}
+header h1 a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:10;display:flex;justify-content:center;gap:8px;padding:10px 14px;background:#0f1b34ee;backdrop-filter:blur(6px)}
+nav{flex-wrap:wrap}
+nav a i{font-style:normal;margin-right:6px}
+nav a .short{display:none}
+nav a{flex:0 1 auto;text-align:center;padding:10px 14px;border-radius:99px;color:#cbd3ea;text-decoration:none;font-weight:600;border:1px solid #ffffff33}
+nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.view{display:none;gap:16px}.view.on{display:grid}
+.chart{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr 28px;gap:10px;align-items:center;font-size:.9rem}
+.bar .track{background:#eef1fb;border-radius:8px;height:26px;overflow:hidden}
+.bar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--gold2));min-width:0;transition:width .5s}
+.bar b{text-align:right}
+.bar.zero span{color:#a3a9b8}
+.link{display:inline-block;margin-top:10px;color:var(--accent);font-weight:600}
+.statsrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
 @media(max-width:720px){
- form{grid-template-columns:1fr}
+ header{padding:20px 12px 8px}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff22}
+ nav{flex-wrap:nowrap;gap:4px}
+ nav a{flex:1;padding:8px 2px;font-size:.72rem;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+ nav a i{margin:0;font-size:1.25rem}
+ nav a .full{display:none}
+ nav a .short{display:inline}
+ main{padding-bottom:90px}
+ .bar{grid-template-columns:96px 1fr 24px;font-size:.82rem}
+ form,form.nofam,#sf,#sf:not(.nofam){grid-template-columns:1fr}
  thead{display:none}
  table,tbody,tr,td{display:block;width:100%}
  tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;position:relative}
@@ -61,27 +102,45 @@ td.msg{color:var(--muted);font-size:.88rem}
 </head>
 <body>
 <header>
-  <h1>🎆 Cena di Capodanno <span>2027</span> 🥂</h1>
+  <h1><a href="#home">🎆 Cena di Capodanno <span>2027</span> 🥂</a></h1>
   <p>Ogni famiglia aggiunge una riga per ogni piatto o bevanda che porta. Scrivi cosa porti, scegli il tipo e la tua famiglia.</p>
   <div class="status" id="status">…</div>
 </header>
+<nav id="nav">
+  <a href="#home" data-v="home"><i>🏠</i><span class="full">Home</span><span class="short">Home</span></a>
+  <a href="#inserisci" data-v="inserisci"><i>➕</i><span class="full">Inserisci Piatto</span><span class="short">Piatto</span></a>
+  <a href="#piatti" data-v="piatti"><i>🍽️</i><span class="full">Visualizza Piatti</span><span class="short">Piatti</span></a>
+  <a href="#spesa-nuova" data-v="spesa-nuova"><i>🛒</i><span class="full">Inserisci Spesa Comune</span><span class="short">Spesa</span></a>
+  <a href="#spese" data-v="spese"><i>💶</i><span class="full">Visualizza Spesa Comune</span><span class="short">Spese</span></a>
+  <a href="#configurazione" data-v="configurazione"><i>⚙️</i><span class="full">Configurazione</span><span class="short">Config</span></a>
+</nav>
 <main>
+ <div class="view" id="v-inserisci">
   <section class="card">
     <h2>➕ Aggiungi un piatto</h2>
-    <form id="f" autocomplete="off">
-      <div><label for="what">Cosa porti</label><input id="what" required maxlength="80" placeholder="es. Lasagne al forno"></div>
-      <div><label for="type">Tipo di piatto</label><select id="type" required></select></div>
-      <div><label for="fam">Famiglia</label><select id="fam" required></select></div>
+    <form id="f" autocomplete="off" novalidate>
+      <div><label for="what">Cosa porti <i class="req">*</i></label><input id="what" required maxlength="80" placeholder="es. Lasagne al forno"></div>
+      <div><label for="type">Tipo di piatto <i class="req">*</i></label><select id="type" required></select></div>
+      <div id="famwrap"><label for="fam">Famiglia <i class="req">*</i></label><select id="fam" required></select></div>
       <button class="primary" type="submit">Aggiungi</button>
     </form>
-    <div class="toast" id="toast"></div>
+    <div class="famnote" id="famnote"></div>
+    <div class="formerr" id="formerr" role="alert"></div>
+    <a class="link" href="#piatti">Vedi tutti i piatti →</a>
   </section>
+ </div>
 
+ <div class="view" id="v-home">
+  <div class="toast" id="toast" role="status"></div>
   <section class="card">
-    <h2>📊 Riepilogo</h2>
-    <div class="stats" id="stats"></div>
+    <h2>📊 Portate per tipo</h2>
+    <div class="statsrow" id="stats"></div>
+    <div class="chart" id="chart"></div>
+    <a class="link" href="#inserisci">➕ Aggiungi il tuo piatto</a>
   </section>
+ </div>
 
+ <div class="view" id="v-piatti">
   <section class="card">
     <h2>🍽️ Il menu</h2>
     <div class="filters" id="filters"></div>
@@ -91,11 +150,51 @@ td.msg{color:var(--muted);font-size:.88rem}
     </table>
     <div class="empty" id="empty" style="display:none">Ancora nessun piatto. Sii il primo! 👆</div>
   </section>
+ </div>
 
+ <div class="view" id="v-spesa-nuova">
+  <section class="card">
+    <h2>🛒 Inserisci spesa comune</h2>
+    <p style="margin-top:0;color:var(--muted)">Segna le cose che bisogna acquistare per la cena (nessun prezzo).</p>
+    <form id="sf" autocomplete="off" novalidate>
+      <div style="grid-column:span 2"><label for="swhat">Cosa serve acquistare <i class="req">*</i></label><input id="swhat" maxlength="80" placeholder="es. Ghiaccio, 2 sacchi"></div>
+      <div id="sfamwrap"><label for="sfam">Aggiunto da <i class="req">*</i></label><select id="sfam"></select></div>
+      <button class="primary" type="submit">Aggiungi</button>
+    </form>
+    <div class="famnote" id="sfamnote"></div>
+    <div class="formerr" id="sformerr" role="alert"></div>
+    <a class="link" href="#spese">Vedi la spesa comune →</a>
+  </section>
+ </div>
+
+ <div class="view" id="v-spese">
+  <div class="toast" id="toast2" role="status"></div>
+  <section class="card">
+    <h2>🧾 Spesa comune</h2>
+    <div class="statsrow" id="sstats"></div>
+    <table>
+      <thead><tr><th style="width:44px">Preso</th><th>Cosa acquistare</th><th>Aggiunto da</th><th></th></tr></thead>
+      <tbody id="srows"></tbody>
+    </table>
+    <div class="empty" id="sempty" style="display:none">La lista è vuota. Aggiungi cosa serve! 🛒</div>
+  </section>
+ </div>
+
+ <div class="view" id="v-configurazione">
+  <section class="card">
+    <h2>⚙️ Configurazione</h2>
+    <p style="margin-top:0;color:var(--muted)">Scegli la tua famiglia: verrà ricordata su questo dispositivo e proposta in automatico quando inserisci un piatto.</p>
+    <div class="toast show" id="cfgfirst" style="display:none">👋 Benvenuto! Prima di iniziare scegli la tua famiglia: la useremo in automatico per i piatti e la spesa comune.</div>
+    <label for="myfam" style="margin-top:12px">La mia famiglia</label>
+    <select id="myfam"></select>
+    <div class="toast" id="cfgok" role="status"></div>
+  </section>
   <section class="card">
     <h2>👨‍👩‍👧 Quanti siamo</h2>
     <div class="fam" id="famlist"></div>
   </section>
+ </div>
+
 </main>
 
 <script type="module">
@@ -148,7 +247,7 @@ const $ = s => document.querySelector(s);
 const mem={};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch{return mem[k]??null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{mem[k]=v}}};
 let piatti = [];           // [{id, cosa, tipo, famiglia, ts}]
-let store;
+let store, storeSpese, spese = [];
 
 async function initStore(){
   if(FIREBASE_CONFIG){
@@ -157,23 +256,26 @@ async function initStore(){
       const {initializeApp} = await import(base+"firebase-app.js");
       const fs = await import(base+"firebase-firestore.js");
       const db = fs.getFirestore(initializeApp(FIREBASE_CONFIG));
-      const col = fs.collection(db,"piatti");
       setStatus("🟢 Online – condiviso in tempo reale");
-      return {
+      return name => { const col = fs.collection(db,name); return {
         subscribe(cb){ fs.onSnapshot(fs.query(col,fs.orderBy("ts")), s=>cb(s.docs.map(d=>({id:d.id,...d.data()})))); },
         add:p=>fs.addDoc(col,p),
-        remove:id=>fs.deleteDoc(fs.doc(db,"piatti",id)),
-      };
+        update:(id,d)=>fs.updateDoc(fs.doc(db,name,id),d),
+        remove:id=>fs.deleteDoc(fs.doc(db,name,id)),
+      }; };
     }catch(e){ console.error(e); setStatus("⚠️ Firebase non raggiungibile – modalità locale",true); }
   } else setStatus("⚠️ Modalità demo: i dati restano solo su questo dispositivo",true);
   // locale
-  const K="capodanno2027"; let cb=()=>{};
-  const load=()=>JSON.parse(ls.get(K)||"[]");
-  const save=a=>{ls.set(K,JSON.stringify(a));cb(a)};
-  return {
-    subscribe(f){cb=f;cb(load());addEventListener("storage",()=>cb(load()))},
-    async add(p){save([...load(),{...p,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)}])},
-    async remove(id){save(load().filter(x=>x.id!==id))},
+  return name => {
+    const K = name==="piatti" ? "capodanno2027" : "capodanno2027_"+name; let cb=()=>{};
+    const load=()=>JSON.parse(ls.get(K)||"[]");
+    const save=a=>{ls.set(K,JSON.stringify(a));cb(a)};
+    return {
+      subscribe(f){cb=f;cb(load());addEventListener("storage",()=>cb(load()))},
+      async add(p){save([...load(),{...p,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)}])},
+      async update(id,d){save(load().map(x=>x.id===id?{...x,...d}:x))},
+      async remove(id){save(load().filter(x=>x.id!==id))},
+    };
   };
 }
 function setStatus(t,warn){const e=$("#status");e.textContent=t;e.classList.toggle("warn",!!warn)}
@@ -187,7 +289,10 @@ const messaggio = p => MESSAGGI[hash(p.id+p.cosa)%MESSAGGI.length].replaceAll("{
 function fill(){
   $("#type").innerHTML = '<option value="" disabled selected>Scegli…</option>'+TIPI.map(t=>`<option>${t}</option>`).join("");
   $("#fam").innerHTML = '<option value="" disabled selected>Scegli…</option>'+FAMIGLIE.map(f=>`<option>${f.nome}</option>`).join("");
-  const last = ls.get("capodanno2027_fam"); if(last) $("#fam").value = last;
+  $("#sfam").innerHTML = $("#fam").innerHTML;
+  $("#myfam").innerHTML = '<option value="" disabled selected>Scegli la tua famiglia…</option>'+FAMIGLIE.map(f=>`<option>${f.nome}</option>`).join("");
+  const last = ls.get("capodanno2027_fam");
+  if(last && FAMIGLIE.some(f=>f.nome===last)){ $("#fam").value = last; $("#sfam").value = last; $("#myfam").value = last; }
   const ad=FAMIGLIE.reduce((s,f)=>s+f.adulti,0), ra=FAMIGLIE.reduce((s,f)=>s+f.ragazzi,0);
   $("#famlist").innerHTML = FAMIGLIE.map(f=>`<div><b>${f.nome}</b>${f.adulti} adulti · ${f.ragazzi} baby/teen</div>`).join("")
     + `<div style="background:#eef1fb"><b>Totale: ${ad+ra} persone</b>${ad} adulti · ${ra} baby/teen</div>`;
@@ -196,8 +301,10 @@ function fill(){
 function render(){
   // statistiche
   const conta = t => piatti.filter(p=>p.tipo===t).length;
-  $("#stats").innerHTML = TIPI.map(t=>`<div class="stat ${conta(t)?'':'zero'}"><b>${conta(t)}</b><small>${t}</small></div>`).join("")
-    + `<div class="stat total"><b>${piatti.length}</b><small>Totale piatti</small></div>`;
+  const max = Math.max(1,...TIPI.map(conta));
+  $("#stats").innerHTML = `<div class="stat total"><b>${piatti.length}</b><small>Totale piatti</small></div>`
+    + `<div class="stat"><b>${new Set(piatti.map(p=>p.famiglia)).size}/${FAMIGLIE.length}</b><small>Famiglie che portano</small></div>`;
+  $("#chart").innerHTML = TIPI.map(t=>{const n=conta(t);return `<div class="bar ${n?'':'zero'}"><span>${t}</span><div class="track"><div class="fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`}).join("");
   // filtri
   $("#filters").innerHTML = ["Tutti",...TIPI].map(t=>`<button type="button" class="chip ${t===filtro?'on':''}" data-t="${t}">${t}</button>`).join("");
   // righe
@@ -209,6 +316,47 @@ function render(){
     <td class="del-c"><button class="del" title="Elimina" data-id="${esc(p.id)}">🗑️</button></td></tr>`).join("");
 }
 
+function renderSpese(){
+  const prese = spese.filter(x=>x.preso).length;
+  $("#sstats").innerHTML = `<div class="stat total"><b>${spese.length-prese}</b><small>Da acquistare</small></div>`
+    + `<div class="stat"><b>${prese}</b><small>Già presi</small></div>`;
+  $("#sempty").style.display = spese.length?"none":"block";
+  const ord = [...spese].sort((a,b)=>(!!a.preso-!!b.preso)||(a.ts-b.ts));
+  $("#srows").innerHTML = ord.map(x=>`<tr class="${x.preso?'done':''}">
+    <td><input type="checkbox" data-sid="${esc(x.id)}" ${x.preso?'checked':''} aria-label="Preso"></td>
+    <td class="what">${esc(x.cosa)}</td><td>${esc(x.famiglia)}</td>
+    <td class="del-c"><button class="del" title="Elimina" data-sdel="${esc(x.id)}">🗑️</button></td></tr>`).join("");
+}
+$("#srows").addEventListener("change",async e=>{
+  const id=e.target.dataset.sid; if(!id) return;
+  try{ await storeSpese.update(id,{preso:e.target.checked}); }catch(err){ console.error(err); e.target.checked=!e.target.checked; flash("toast2","❌ Non sono riuscito ad aggiornare la voce.",true); }
+});
+$("#srows").addEventListener("click",async e=>{
+  const id=e.target.dataset.sdel; if(!id) return;
+  const x=spese.find(y=>y.id===id);
+  if(confirm(`Eliminare "${x.cosa}" dalla spesa comune?`)) await storeSpese.remove(id);
+});
+function flash(id,msg,err){
+  const t=$("#"+id); t.textContent=msg; t.classList.remove("show","err"); t.classList.toggle("err",!!err);
+  void t.offsetWidth; t.classList.add("show");
+  clearTimeout(t._tt); t._tt=setTimeout(()=>t.classList.remove("show"),8000);
+}
+$("#sf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const p={cosa:$("#swhat").value.trim(),famiglia:$("#sfam").value,preso:false,ts:Date.now()};
+  const campi=[["swhat","Cosa serve acquistare",p.cosa],["sfam","Aggiunto da",p.famiglia]];
+  campi.forEach(([id,,v])=>$("#"+id).classList.toggle("bad",!v));
+  const mancanti=campi.filter(c=>!c[2]).map(c=>c[1]);
+  const fe=$("#sformerr"); fe.classList.toggle("show",mancanti.length>0);
+  if(mancanti.length){ fe.textContent="Compila tutti i campi obbligatori: "+mancanti.join(", ")+"."; $("#"+campi.find(c=>!c[2])[0]).focus(); return; }
+  const btn=e.submitter; if(btn) btn.disabled=true;
+  let ok=true;
+  try{ await storeSpese.add(p); }catch(err){ console.error(err); ok=false; }
+  if(btn) btn.disabled=false;
+  flash("toast2", ok ? `✅ Aggiunto alla spesa comune: "${p.cosa}" (${p.famiglia}).` : "❌ Non sono riuscito a salvare. Controlla la connessione e riprova.", !ok);
+  if(ok) $("#swhat").value="";
+  location.hash="spese";
+});
 $("#filters").addEventListener("click",e=>{const t=e.target.dataset.t; if(t){filtro=t;render()}});
 $("#rows").addEventListener("click",async e=>{
   const id=e.target.dataset.id; if(!id) return;
@@ -218,17 +366,60 @@ $("#rows").addEventListener("click",async e=>{
 $("#f").addEventListener("submit",async e=>{
   e.preventDefault();
   const p={cosa:$("#what").value.trim(),tipo:$("#type").value,famiglia:$("#fam").value,ts:Date.now()};
-  if(!p.cosa) return;
-  ls.set("capodanno2027_fam",p.famiglia);
-  await store.add(p);
-  const t=$("#toast"); t.classList.remove("show"); void t.offsetWidth;
-  t.textContent=messaggio({id:String(p.ts),...p}); t.classList.add("show");
-  $("#what").value=""; $("#type").value=""; $("#what").focus();
+  const campi=[["what","Cosa porti",p.cosa],["type","Tipo di piatto",p.tipo],["fam","Famiglia",p.famiglia]];
+  campi.forEach(([id,,v])=>$("#"+id).classList.toggle("bad",!v));
+  const mancanti=campi.filter(c=>!c[2]).map(c=>c[1]);
+  const fe=$("#formerr");
+  fe.classList.toggle("show",mancanti.length>0);
+  if(mancanti.length){ fe.textContent="Compila tutti i campi obbligatori: "+mancanti.join(", ")+"."; $("#"+campi.find(c=>!c[2])[0]).focus(); return; }
+  const btn=e.submitter; if(btn) btn.disabled=true;
+  const t=$("#toast"); t.classList.remove("show","err");
+  let ok=true;
+  try{ await store.add(p); }catch(err){ console.error(err); ok=false; }
+  if(btn) btn.disabled=false;
+  t.textContent = ok ? `✅ Aggiunto: "${p.cosa}" (${p.tipo}, ${p.famiglia}). ${messaggio({id:String(p.ts),...p})}`
+                     : "❌ Non sono riuscito a salvare il piatto. Controlla la connessione e riprova.";
+  t.classList.toggle("err",!ok); void t.offsetWidth; t.classList.add("show");
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("show"),8000);
+  if(ok){ $("#what").value=""; $("#type").value=""; location.hash="home"; } else { location.hash="home"; }
 });
 
-fill();
-store = await initStore();
+function aggiornaFamiglia(){
+  const v=$("#fam").value, ok=!!v;
+  $("#famwrap").style.display = ok?"none":"";
+  $("#f").classList.toggle("nofam",ok);
+  const n=$("#famnote"); n.classList.toggle("show",ok);
+  n.innerHTML = ok ? `Stai inserendo come famiglia <b>${esc(v)}</b>. Puoi cambiarla in <a href="#configurazione">Configurazione</a>.` : "";
+  $("#sfamwrap").style.display = ok?"none":"";
+  $("#sf").classList.toggle("nofam",ok);
+  const m=$("#sfamnote"); m.classList.toggle("show",ok);
+  m.innerHTML = ok ? `Stai aggiungendo come famiglia <b>${esc(v)}</b>. Puoi cambiarla in <a href="#configurazione">Configurazione</a>.` : "";
+}
+function route(){
+  const v = ["inserisci","piatti","spesa-nuova","spese","configurazione"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on", e.id==="v-"+v));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  scrollTo(0,0);
+}
+$("#myfam").addEventListener("change",e=>{
+  const v=e.target.value; ls.set("capodanno2027_fam",v);
+  $("#fam").value = v; $("#sfam").value = v; $("#fam").classList.remove("bad"); $("#sfam").classList.remove("bad"); aggiornaFamiglia();
+  const t=$("#cfgok"); t.textContent = `✅ Salvato: la tua famiglia è ${v}.`;
+  t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  $("#cfgfirst").style.display="none";
+  if(primoAvvio){ primoAvvio=false; setTimeout(()=>{ if(location.hash==="#configurazione") location.hash="home"; },1200); }
+});
+const famConfigurata = () => FAMIGLIE.some(f=>f.nome===ls.get("capodanno2027_fam"));
+let primoAvvio = !famConfigurata();
+if(primoAvvio){ $("#cfgfirst").style.display="block"; if(!location.hash || location.hash==="#home") location.hash="configurazione"; }
+addEventListener("hashchange",route); route();
+["what","type","fam"].forEach(id=>$("#"+id).addEventListener("input",()=>{$("#"+id).classList.remove("bad");$("#formerr").classList.remove("show")}));
+["swhat","sfam"].forEach(id=>$("#"+id).addEventListener("input",()=>{$("#"+id).classList.remove("bad");$("#sformerr").classList.remove("show")}));
+fill(); aggiornaFamiglia();
+const apri = await initStore();
+store = apri("piatti"); storeSpese = apri("spese");
 store.subscribe(a=>{piatti=a;render()});
+storeSpese.subscribe(a=>{spese=a;renderSpese()});
 </script>
 </body>
 </html>
