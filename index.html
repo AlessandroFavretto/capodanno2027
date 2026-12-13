@@ -236,6 +236,8 @@ nav a.on{background:var(--gold);border-color:var(--gold);color:#fff}
     <label for="myfam" style="margin-top:12px">La mia famiglia</label>
     <select id="myfam"></select>
     <div class="toast" id="cfgok" role="status"></div>
+    <div class="formerr show" id="cfgwarn" style="display:none">⚠️ Questo browser non permette di ricordare la scelta (navigazione privata o browser integrato di un'app): dovrai sceglierla di nuovo a ogni apertura. Apri il link direttamente in Chrome o Safari.</div>
+    <button type="button" class="primary" id="cfghome" style="display:none;margin-top:12px">🏠 Vai alla Home</button>
   </section>
   <section class="card">
     <h2>👨‍👩‍👧 Quanti siamo</h2>
@@ -502,9 +504,13 @@ function aggiornaFamiglia(){
   $("#sfamwrap").style.display = ok?"none":"";
   $("#sf").classList.toggle("nofam",ok);
 }
+// cambia pagina SENZA aggiungere voci alla cronologia (evita che "Indietro" rimandi in loop alla configurazione)
+function vai(h){
+  try{ history.replaceState(null,"","#"+h); route(); }catch(e){ location.hash=h; }
+}
 function route(){
   const v = ["inserisci","piatti","spesa-nuova","spese","configurazione"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
-  if(!famConfigurata() && v!=="configurazione"){ location.hash="configurazione"; return; }
+  if(!famConfigurata() && v!=="configurazione"){ vai("configurazione"); return; }
   document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on", e.id==="v-"+v));
   document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
   scrollTo(0,0);
@@ -515,13 +521,18 @@ $("#myfam").addEventListener("change",e=>{
   const t=$("#cfgok"); t.textContent = `✅ Salvato: la tua famiglia è ${v}. Puoi modificarla in qualsiasi momento da questa pagina (menù Config).`;
   t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
   $("#cfgfirst").style.display="none"; render(); renderSpese(); ping(); renderPresenze();
+  $("#cfghome").style.display="";
   if(primoAvvio){ primoAvvio=false; setTimeout(()=>{
-    if(location.hash==="#configurazione"){ location.hash="home"; flash("toast",`✅ Famiglia ${v} configurata! Se ti serve cambiarla, vai nella sezione ⚙️ Config del menù.`); }
+    if(location.hash==="#configurazione"){ vai("home"); flash("toast",`✅ Famiglia ${v} configurata! Se ti serve cambiarla, vai nella sezione ⚙️ Config del menù.`); }
   },2500); }
 });
+$("#cfghome").addEventListener("click",()=>vai("home"));
 const famConfigurata = () => FAMIGLIE.some(f=>f.nome===ls.get("capodanno2027_fam"));
 let primoAvvio = !famConfigurata();
-if(primoAvvio){ $("#cfgfirst").style.display="block"; if(!location.hash || location.hash==="#home") location.hash="configurazione"; }
+if(primoAvvio){ $("#cfgfirst").style.display="block"; }
+else { $("#cfghome").style.display=""; if(location.hash==="#configurazione") history.replaceState?.(null,"","#home"); } // già configurata: si apre sulla home
+let memorizzaOk=true; try{ localStorage.setItem("_t","1"); localStorage.removeItem("_t"); }catch{ memorizzaOk=false; }
+if(!memorizzaOk) $("#cfgwarn").style.display="block";
 /* ---- Persone online (presenza) ---- */
 const SOGLIA_ONLINE = 90000; // ms senza segnale => offline
 let CID = ls.get("capodanno2027_cid");
